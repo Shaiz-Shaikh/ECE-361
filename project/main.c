@@ -1,11 +1,13 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 #include <time.h>
 #include "aux.h"
 #include "fsm.h"
 #include "iom361_r4.h"
 #include "panel.h"
+#include "report.h"
 #include "scenario.h"
 #include "sensor.h"
 #include "store.h"
@@ -63,9 +65,12 @@ int main(int argc, char *argv[])
     int tick;
     int last;
     int exit_code = 0;              /* what main returns */
+    int report_mode = 0;            /* 1 for --report */
 
-    if (argc != 2) {
-        fprintf(stderr, "usage: %s scenario.txt\n", argv[0]);
+    if (argc == 3 && strcmp(argv[2], "--report") == 0)
+        report_mode = 1;
+    else if (argc != 2) {
+        fprintf(stderr, "usage: %s scenario.txt [--report]\n", argv[0]);
         return 1;
     }
     status = scenario_load(argv[1], &sc);
@@ -151,7 +156,14 @@ int main(int argc, char *argv[])
             exit_code = 1;
             break;
         }
-        print_tick(&r, &f, leds);
+        if (!report_mode)
+            print_tick(&r, &f, leds);
+    }
+    if (report_mode && exit_code == 0) {
+        reading_t top[REPORT_K];
+        int n = report_top(store, REPORT_K, top);
+
+        report_print(stdout, top, n, sc.start);
     }
     aux_destroy(buf);
     store_destroy(store);
