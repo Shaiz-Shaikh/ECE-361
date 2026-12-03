@@ -31,7 +31,7 @@ store.o: store.c store.h sensor.h
 aux.o: aux.c aux.h sensor.h
 	$(CC) $(CFLAGS) -c aux.c -o aux.o
 
-report.o: report.c report.h
+report.o: report.c report.h store.h sensor.h
 	$(CC) $(CFLAGS) -c report.c -o report.o
 
 iom361_r4.o: iom361_r4.c iom361_r4.h
@@ -49,9 +49,23 @@ tests/test_store.o: tests/test_store.c store.h sensor.h
 tests/test_store: tests/test_store.o store.o
 	$(CC) $(CFLAGS) tests/test_store.o store.o -o tests/test_store -lm
 
-test: tests/test_aux tests/test_store
-	./tests/test_aux
-	./tests/test_store
+tests/test_report.o: tests/test_report.c report.h store.h sensor.h
+	$(CC) $(CFLAGS) -I. -c tests/test_report.c -o tests/test_report.o
+
+tests/test_report: tests/test_report.o report.o store.o
+	$(CC) $(CFLAGS) tests/test_report.o report.o store.o -o tests/test_report -lm
+
+test: tests/test_aux tests/test_store tests/test_report
+	@checks=0; failed=0; bad=0; \
+	for t in aux store report; do \
+	    ./tests/test_$$t > tests/$$t.out || bad=1; \
+	    cat tests/$$t.out; \
+	    c=$$(tail -n 1 tests/$$t.out | awk '{print $$1}'); \
+	    f=$$(tail -n 1 tests/$$t.out | awk '{print $$3}'); \
+	    checks=$$((checks + c)); failed=$$((failed + f)); \
+	done; \
+	echo "TOTAL: $$checks checks, $$failed failed"; \
+	[ $$failed -eq 0 ] && [ $$bad -eq 0 ]
 
 memcheck:
 	$(MAKE) clean
@@ -59,6 +73,6 @@ memcheck:
 	$(MAKE) clean
 
 clean:
-	rm -f $(OBJS) weather tests/*.o tests/test_aux tests/test_store
+	rm -f $(OBJS) weather tests/*.o tests/test_aux tests/test_store tests/test_report tests/*.out
 
 .PHONY: all clean test memcheck
