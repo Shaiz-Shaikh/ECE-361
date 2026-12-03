@@ -1,0 +1,18 @@
+# Scenario 4, rule 3: the buzzer sounds on every rise into WARNING or SEVERE
+# until ACK. A rise into WARNING, a rise into SEVERE with the buzzer still on,
+# ACK, a fall (no sound), then a new rise in the same tick as an ACK press
+# (the ACK is handled first, so the buzzer still sounds), then ACK again.
+start 1791273600        # 2026-10-06 08:00:00 UTC
+# tick  temp  rh  switches
+0       25.0  50  0x0
+5       31.0  60  0x0   # WATCH, no buzzer
+10      36.0  60  0x0   # rise into WARNING: buzzer on
+15      42.0  60  0x0   # rise into SEVERE: buzzer on (still sounding)
+20      42.0  60  0x1   # ACK pressed: buzzer off
+21      42.0  60  0x0   # released
+25      36.0  60  0x0   # level 2 under SEVERE: WARNING at tick 54, no sound
+60      42.0  60  0x1   # new rise in the same tick as an ACK press: buzzer on
+61      42.0  60  0x0   # released, the buzzer is still on
+65      42.0  60  0x1   # ACK pressed: buzzer off
+66      42.0  60  0x0   # released
+70      42.0  60  0x0   # the run ends at tick 70

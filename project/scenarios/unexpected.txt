@@ -1,0 +1,28 @@
+# Scenario 5, unexpected input: the ACK switch (bit 0) in every state, on its
+# own, held for several ticks, and together with other switch bits that
+# nothing uses. Nothing crashes, and only a 0 to 1 change of bit 0 counts.
+start 1791273600        # 2026-10-06 08:00:00 UTC
+# tick  temp  rh  switches
+0       25.0  50  0x0
+2       25.0  50  0x1   # ACK pressed in CALM: nothing happens
+3       25.0  50  0x0
+4       25.0  50  0x2   # another switch bit only
+5       25.0  50  0xfe  # many other bits on, ACK off
+6       25.0  50  0xff  # ACK pressed together with the other bits: nothing
+7       25.0  50  0x0
+10      31.0  60  0x0   # WATCH
+12      31.0  60  0x1   # ACK pressed in WATCH: nothing
+13      31.0  60  0x3   # ACK still held, another bit on: not a new press
+14      31.0  60  0x0
+20      36.0  60  0x0   # WARNING, buzzer on
+22      36.0  60  0x2   # another bit only: the buzzer keeps sounding
+23      36.0  60  0x1   # ACK pressed: buzzer off
+24      36.0  60  0x0
+26      36.0  60  0x1   # ACK pressed with the buzzer already off: nothing
+28      42.0  60  0x1   # rise into SEVERE with ACK still held: buzzer sounds
+30      42.0  60  0x0   # released: the buzzer is still on
+32      42.0  60  0xff  # ACK together with all other bits: buzzer off
+34      42.0  60  0x0   # released
+36      42.0  60  0x1   # ACK pressed with the buzzer already off: nothing
+37      42.0  60  0x0
+40      42.0  60  0x0   # the run ends at tick 40

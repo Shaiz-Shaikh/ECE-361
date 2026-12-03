@@ -1,0 +1,15 @@
+# Scenario 3, thresholds: every threshold of the rules at exactly its value,
+# and a reading just below it. WATCH at 30.0 C. WARNING at 35.0 C, or at
+# 32.0 C with 70 %RH. SEVERE at 40.0 C.
+start 1791273600        # 2026-10-06 08:00:00 UTC
+# tick  temp  rh  switches
+0       29.9  50    0x0   # just below 30.0: CALM
+5       30.0  50    0x0   # exactly 30.0: WATCH
+10      34.9  69.9  0x0   # below 35.0, humidity below 70: still WATCH
+15      35.0  50    0x0   # exactly 35.0: WARNING, buzzer on
+20      31.9  70    0x0   # below 32.0 even with 70: level 1, WATCH at tick 49
+50      32.0  69.9  0x0   # exactly 32.0, humidity just below 70: WATCH
+55      32.0  70    0x0   # exactly 32.0 and exactly 70: WARNING
+60      39.9  50    0x0   # just below 40.0: stays WARNING
+65      40.0  50    0x0   # exactly 40.0: SEVERE
+70      40.0  50    0x0   # the run ends at tick 70
