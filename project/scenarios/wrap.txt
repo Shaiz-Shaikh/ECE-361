@@ -1,0 +1,12 @@
+# Scenario 2, wrap-around: 90 readings, three times the buffer size
+# (AUX_N = 30), so the circular buffer overwrites its oldest readings twice.
+# The trace must still be right after the wraps.
+start 1791273600        # 2026-10-06 08:00:00 UTC
+# tick  temp  rh  switches
+0       25.0  50  0x0
+20      31.0  60  0x0   # WATCH
+40      36.0  60  0x0   # WARNING, buzzer on (after the first wrap, tick 30)
+45      36.0  60  0x1   # ACK pressed: buzzer off
+46      36.0  60  0x0   # and released
+50      25.0  50  0x0   # cool: WARNING to WATCH at tick 79
+89      25.0  50  0x0   # the run ends at tick 89 (90 readings)

@@ -1,0 +1,12 @@
+# Scenario 1, normal operation: a hot afternoon. CALM -> WATCH (31.0 C) ->
+# WARNING (36.0 C, buzzer on) -> ACK (buzzer off) -> cool-down: 30 readings
+# below each level take WARNING to WATCH and then to CALM.
+start 1791273600        # 2026-10-06 08:00:00 UTC
+# tick  temp  rh  switches
+0       25.0  50  0x0
+5       31.0  60  0x0   # WATCH
+10      36.0  60  0x0   # WARNING, buzzer on
+15      36.0  60  0x1   # ACK pressed: buzzer off
+16      36.0  60  0x0   # and released
+20      25.0  50  0x0   # cool: 30 readings in a row, WARNING to WATCH at tick 49
+85      25.0  50  0x0   # WATCH to CALM at tick 79; the run ends at tick 85
