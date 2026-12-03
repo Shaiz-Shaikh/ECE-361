@@ -55,7 +55,7 @@ tests/test_report.o: tests/test_report.c report.h store.h sensor.h
 tests/test_report: tests/test_report.o report.o store.o
 	$(CC) $(CFLAGS) tests/test_report.o report.o store.o -o tests/test_report -lm
 
-test: tests/test_aux tests/test_store tests/test_report
+test: weather tests/test_aux tests/test_store tests/test_report
 	@checks=0; failed=0; bad=0; \
 	for t in aux store report; do \
 	    ./tests/test_$$t > tests/$$t.out || bad=1; \
@@ -63,6 +63,17 @@ test: tests/test_aux tests/test_store tests/test_report
 	    c=$$(tail -n 1 tests/$$t.out | awk '{print $$1}'); \
 	    f=$$(tail -n 1 tests/$$t.out | awk '{print $$3}'); \
 	    checks=$$((checks + c)); failed=$$((failed + f)); \
+	done; \
+	for e in scenarios/*.expected; do \
+	    sc=$${e%.expected}; \
+	    opt=; \
+	    [ $$sc = scenarios/report ] && opt=--report; \
+	    checks=$$((checks + 1)); \
+	    if ./weather $$sc.txt $$opt | diff - $$e > /dev/null; then \
+	        echo "PASS scenario $$sc"; \
+	    else \
+	        echo "FAIL scenario $$sc"; failed=$$((failed + 1)); \
+	    fi; \
 	done; \
 	echo "TOTAL: $$checks checks, $$failed failed"; \
 	[ $$failed -eq 0 ] && [ $$bad -eq 0 ]

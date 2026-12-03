@@ -1,0 +1,20 @@
+# Report scenario: 40 readings. Ticks 12 and 15 tie on temperature (humidity
+# decides). Ticks 20, 21 and 22 are equal in everything (the tick decides, so
+# tick 22 is cut). 40.2 and 40.4 are in the same 0.5 C step (the exact
+# temperature decides). Ticks 3, 4, 8 and 9 are cooler and miss the top 5.
+start 1791273600        # 2026-10-06 08:00:00 UTC
+# tick  temp  rh  switches
+0       25.0  50  0x0
+3       38.1  40  0x0
+5       25.0  50  0x0
+8       38.4  40  0x0
+10      25.0  50  0x0
+12      42.0  70  0x0   # hottest and most humid: place 1
+13      25.0  50  0x0
+15      42.0  55  0x0   # same temperature, less humid: place 2
+16      25.0  50  0x0
+20      40.2  50  0x0   # ticks 20, 21 and 22 are equal
+23      25.0  50  0x0
+25      40.4  50  0x0   # same 0.5 C step as 40.2, but hotter: place 3
+26      25.0  50  0x0
+39      25.0  50  0x0
