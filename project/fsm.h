@@ -79,8 +79,9 @@ uint32_t fsm_leds(const fsm_t *f);
 
 /* fsm_status
  * Returns: the status word: bits 1..0 the state, bits 5..2 the LED bits
- *          (WATCH_LAMP, WARNING_LAMP, SEVERE_LAMP, BUZZER), packed with
- *          set_field. */
+ *          (WATCH_LAMP, WARNING_LAMP, SEVERE_LAMP, BUZZER), bit 6 the buzzer
+ *          unacknowledged (1 from a rise into WARNING or SEVERE until ACK),
+ *          packed with set_field. Bits 31..7 are 0. */
 uint32_t fsm_status(const fsm_t *f);
 
 #endif

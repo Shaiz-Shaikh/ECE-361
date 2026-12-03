@@ -187,11 +187,18 @@ One `uint32_t`, packed with `set_field` and read with `get_field` (HW1).
 | 3     | WARNING_LAMP | 1 in state WARNING                              |
 | 4     | SEVERE_LAMP  | 1 in state SEVERE                               |
 | 5     | BUZZER       | 1 while the buzzer is sounding                  |
-| 31..6 | unused       | 0                                               |
+| 6     | BUZZER_UNACK | 1 from a rise into WARNING or SEVERE until ACK  |
+| 31..7 | unused       | 0                                               |
 
 Bits 5..2 are the four LEDs of the LED register (bit 0 WATCH_LAMP, bit 1
 WARNING_LAMP, bit 2 SEVERE_LAMP, bit 3 BUZZER) moved up by two. For example,
-SEVERE with the buzzer sounding is 0x33; WATCH is 0x05.
+SEVERE with the buzzer sounding is 0x73 (0x33 plus bit 6); WATCH is 0x05.
+
+Bit 6 (buzzer unacknowledged) is set by a rise into WARNING or SEVERE and
+cleared only by ACK. In this device only ACK silences the buzzer (a fall
+does not, decision 8), so bit 6 and bit 5 are always equal. They are two
+fields because the assignment lists both, and a different buzzer rule, for
+example a timeout, would make them differ.
 
 ## RGB color of each state
 

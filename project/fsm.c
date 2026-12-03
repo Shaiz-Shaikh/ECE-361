@@ -158,5 +158,6 @@ uint32_t fsm_status(const fsm_t *f)
 
     word = set_field(word, 0, 2, (uint32_t)f->state);
     word = set_field(word, 2, 4, fsm_leds(f));
+    word = set_field(word, 6, 1, (uint32_t)(f->buzzer != 0));
     return word;
 }
