@@ -223,11 +223,82 @@ older ones. Anything that sorts or compares by time would break. The fix is a
 64-bit `time_t`, which is what this computer uses; it holds dates for about
 292 billion years.
 
-## Still to write
+## The report (Q2)
 
-- The exact definition of the report (when `report.c` is written): the 5
-  highest temperatures with tick and humidity, ties broken by the higher
-  humidity, then by the earlier tick.
-- One paragraph that defends or criticizes the four given states.
-- One paragraph that compares my circular buffer with one alternative from the
-  reading, with the cost of each operation.
+The report shows the 5 hottest readings the station saw. I run it with
+`./weather scenario.txt --report`. It runs the whole scenario first, then
+prints the report once at the end. In this mode the per-tick lines are not
+printed. If the scenario has an error, no report is printed.
+
+Each line has the rank, the tick, the temperature and the humidity:
+
+    1. tick=25 temp=36.5 rh=60.0
+
+**What "highest" means.** I compare the temperature rounded to 0.1 C, not the
+0.5 C store key. So 30.1 and 30.4 are different, even though they sit under
+the same key. If two readings have the same temperature, the one with the
+higher humidity comes first. If the humidity is also the same, the earlier
+tick comes first.
+
+**How many.** The number is 5, but `report_top` takes it as a parameter, so
+the tests also try 1, 3, 8 and 20.
+
+- Fewer than 5 readings: it prints all of them.
+- No readings at all: it prints `no readings`. Every scenario has at least
+  one reading, so only the unit test can make this case.
+
+**How it works.** The report only uses the store through `store.h`. It calls
+`store_walk`, which visits the keys from lowest to highest. While walking, it
+keeps a short sorted list of the best 5 so far. A new reading is added only if
+it beats the worst one in the list. This way it never needs a copy of all the
+readings.
+
+**Cost.** One walk visits every reading once. Each one costs at most 5 steps
+in the list. For n readings that is about 5 x n steps, so it grows in a
+straight line with n.
+
+**Tick.** The tick is the time of the reading minus the start time of the
+scenario. It is worked out when printing.
+
+## The four states: do they fit?
+
+I think four states are enough for this device. Each one does something
+different. CALM has no lamp on. WATCH turns on one lamp. WARNING and SEVERE
+turn on a lamp and sound the buzzer. The levels also match the temperature
+steps of 30, 35 and 40 C, so a person can look at the state and know roughly
+how hot it is. The extra rule of 32 C with 70 %RH lets humid heat count as
+WARNING. I think that is good, because humid heat is harder on people than dry
+heat at the same temperature.
+
+The weak part is that WARNING and SEVERE act almost the same. Both sound the
+buzzer, and only the lamp is different. Someone who only hears the buzzer
+cannot tell which one it is. Another cost is that the station only drops one
+level at a time, after 30 readings in a row below. So from SEVERE it can take
+up to 90 readings to get back to CALM. That is slow, but it stops the lamps
+from flickering when the temperature moves around a threshold. I would keep
+the four states. If I changed anything, I would give SEVERE a different buzzer
+sound.
+
+## The circular buffer against a linked list
+
+I compared my circular buffer with a linked list used as a queue. The list has
+a head pointer and a tail pointer. New readings are added at the tail, and
+when there are more than 30, the oldest one is removed from the head.
+
+| Operation | Circular buffer | Linked list |
+|---|---|---|
+| Add a reading | one copy and one `%`, same cost every time | one `malloc`, and when full also one `free` of the oldest |
+| Newest | no walking, uses `head` | no walking, uses the tail pointer |
+| Oldest | no walking, uses `head` and `count` | no walking, uses the head pointer |
+| The i-th reading (`aux_get`) | one calculation, same cost for any i | has to walk i nodes, so it gets slower for older readings |
+| Memory | one block of 30 slots, never grows | 30 nodes, each with an extra pointer |
+
+I chose the circular buffer. The station needs to look back over the last 30
+readings, and that is the operation where the buffer is better, since it never
+walks. It also does one `malloc` for the whole run, so it can fail only at the
+start, not in the middle of a reading. The list is easier when the size is not
+known ahead of time, but here the size is fixed at 30, so that advantage is not
+needed. The buffer's weak point is that its size is fixed, so changing 30 means
+changing `AUX_N` and recompiling. Its other weak point is that the `head` and
+`count` arithmetic is easy to get wrong, which is why I tested the wrap around
+(`test_overwrite` and `test_wrap_order`).
