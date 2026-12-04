@@ -6,14 +6,14 @@
 
 * I used Claude to understand parts of the assignment and clarify concepts such as state machines, trees, circular buffers, bit fields, and `time_t`.
 * Claude helped with drafting some of the C code, unit tests, scenario files, Makefile, and SPEC.md. I worked through the implementation step by step, compiling and running the code along the way.
-* I also used Claude to create a Python script that follows the specification tick by tick, to generate the expected outputs for the different scenarios.
+* I also used Claude to create a Python script that follows the specification tick by tick, to generate the expected traces for the scenarios (it is saved as tests/oracle.py).
 
 **My contributions:**
 
 * I ran the commands, compiled the code using `gcc -std=c11 -Wall -Wextra`, and checked the results as I worked through the project.
 * I typed and ran the tests for the report, status word, and clock before the code existed (they failed), and again after the code was written (they passed).
 * I ran `make test` (145 checks, 0 failures) and `make memcheck` with address and undefined behavior sanitizers.
-* The expected scenario outputs come from the Python script and not from my program's output, so the tests can actually fail. I also checked important points by hand, including the rise, the 30th consecutive reading below the threshold, and the ACK.
+* The expected traces for six scenarios come from the Python script and not from my program's output, so the tests can actually fail. I worked out the expected report (scenarios/report.expected) by hand from the readings. I also checked important points by hand, including the rise, the 30th consecutive reading below the threshold, and the ACK.
 * I made the Git commits myself. I did not add a Co-Authored-By line, because this file is where I record the AI use.
 
 **One thing the tool got wrong:**
