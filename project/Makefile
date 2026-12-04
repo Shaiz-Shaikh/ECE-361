@@ -70,9 +70,15 @@ tests/test_stamp.o: tests/test_stamp.c stamp.h
 tests/test_stamp: tests/test_stamp.o stamp.o
 	$(CC) $(CFLAGS) tests/test_stamp.o stamp.o -o tests/test_stamp
 
-test: weather tests/test_aux tests/test_store tests/test_report tests/test_status tests/test_stamp
+tests/test_sensor.o: tests/test_sensor.c sensor.h iom361_r4.h
+	$(CC) $(CFLAGS) -I. -c tests/test_sensor.c -o tests/test_sensor.o
+
+tests/test_sensor: tests/test_sensor.o sensor.o iom361_r4.o
+	$(CC) $(CFLAGS) tests/test_sensor.o sensor.o iom361_r4.o -o tests/test_sensor -lm
+
+test: weather tests/test_aux tests/test_store tests/test_report tests/test_status tests/test_stamp tests/test_sensor
 	@checks=0; failed=0; bad=0; \
-	for t in aux store report status stamp; do \
+	for t in aux store report status stamp sensor; do \
 	    ./tests/test_$$t > tests/$$t.out || bad=1; \
 	    cat tests/$$t.out; \
 	    c=$$(tail -n 1 tests/$$t.out | awk '{print $$1}'); \
@@ -99,6 +105,6 @@ memcheck:
 	$(MAKE) clean
 
 clean:
-	rm -f $(OBJS) weather tests/*.o tests/test_aux tests/test_store tests/test_report tests/test_status tests/test_stamp tests/*.out
+	rm -f $(OBJS) weather tests/*.o tests/test_aux tests/test_store tests/test_report tests/test_status tests/test_stamp tests/test_sensor tests/*.out
 
 .PHONY: all clean test memcheck
