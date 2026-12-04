@@ -12,9 +12,9 @@
 
 * I ran the commands, compiled the code using `gcc -std=c11 -Wall -Wextra`, and checked the results as I worked through the project.
 * I typed and ran the tests for the report, status word, and clock before the code existed (they failed), and again after the code was written (they passed).
-* I ran `make test` (145 checks, 0 failures) and `make memcheck` with address and undefined behavior sanitizers.
-* The expected traces for six scenarios come from the Python script and not from my program's output, so the tests can actually fail. I worked out the expected report (scenarios/report.expected) by hand from the readings. I also checked important points by hand, including the rise, the 30th consecutive reading below the threshold, and the ACK.
+* I ran `make test` (146 checks, 0 failures) and `make memcheck` with address and undefined behavior sanitizers.
+* The expected traces for seven scenarios come from the Python script and not from my program's output, so the tests can actually fail. I worked out the expected report (scenarios/report.expected) by hand from the readings. I also checked important points by hand, including the rise, the 30th consecutive reading below the threshold, and the ACK.
 * I made the Git commits myself. I did not add a Co-Authored-By line, because this file is where I record the AI use.
 
 **One thing the tool got wrong:**
-Claude's first design for the status word was missing the unacknowledged buzzer field required by the assignment. We noticed it when we compared my design with the list in the assignment. I added it as bit 6, updated SPEC.md, and reran the tests. Six scenarios failed because their expected outputs used the old layout, so I regenerated them with the script, and then all 145 checks passed.
+Claude's first design for the status word was missing the unacknowledged buzzer field required by the assignment. We noticed it when we compared my design with the list in the assignment. I added it as bit 6, updated SPEC.md, and reran the tests. Six scenarios failed because their expected outputs used the old layout, so I regenerated them with the script, and then all the checks passed.

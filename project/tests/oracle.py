@@ -2,7 +2,7 @@
 
 It reads a scenario file and prints the trace that SPEC.md says the station
 must print, one line per second. It follows the rules in SPEC.md only and
-shares no code with the C program. The six trace files in scenarios/ were made
+shares no code with the C program. The seven trace files in scenarios/ were made
 with it, for example:
 
     python3 tests/oracle.py scenarios/normal.txt > scenarios/normal.expected
