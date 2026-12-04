@@ -1,13 +1,13 @@
 CC = gcc
 CFLAGS = -std=c11 -Wall -Wextra
-OBJS = main.o sensor.o panel.o scenario.o bits.o fsm.o store.o aux.o report.o iom361_r4.o
+OBJS = main.o sensor.o panel.o scenario.o bits.o fsm.o store.o aux.o report.o stamp.o iom361_r4.o
 
 all: weather
 
 weather: $(OBJS)
 	$(CC) $(CFLAGS) $(OBJS) -o weather -lm
 
-main.o: main.c aux.h fsm.h iom361_r4.h panel.h scenario.h sensor.h store.h
+main.o: main.c aux.h fsm.h iom361_r4.h panel.h report.h scenario.h sensor.h stamp.h store.h
 	$(CC) $(CFLAGS) -c main.c -o main.o
 
 sensor.o: sensor.c sensor.h iom361_r4.h
@@ -33,6 +33,9 @@ aux.o: aux.c aux.h sensor.h
 
 report.o: report.c report.h store.h sensor.h
 	$(CC) $(CFLAGS) -c report.c -o report.o
+
+stamp.o: stamp.c stamp.h
+	$(CC) $(CFLAGS) -c stamp.c -o stamp.o
 
 iom361_r4.o: iom361_r4.c iom361_r4.h
 	$(CC) $(CFLAGS) -c iom361_r4.c -o iom361_r4.o
@@ -61,9 +64,15 @@ tests/test_status.o: tests/test_status.c fsm.h bits.h
 tests/test_status: tests/test_status.o fsm.o bits.o
 	$(CC) $(CFLAGS) tests/test_status.o fsm.o bits.o -o tests/test_status
 
-test: weather tests/test_aux tests/test_store tests/test_report tests/test_status
+tests/test_stamp.o: tests/test_stamp.c stamp.h
+	$(CC) $(CFLAGS) -I. -c tests/test_stamp.c -o tests/test_stamp.o
+
+tests/test_stamp: tests/test_stamp.o stamp.o
+	$(CC) $(CFLAGS) tests/test_stamp.o stamp.o -o tests/test_stamp
+
+test: weather tests/test_aux tests/test_store tests/test_report tests/test_status tests/test_stamp
 	@checks=0; failed=0; bad=0; \
-	for t in aux store report status; do \
+	for t in aux store report status stamp; do \
 	    ./tests/test_$$t > tests/$$t.out || bad=1; \
 	    cat tests/$$t.out; \
 	    c=$$(tail -n 1 tests/$$t.out | awk '{print $$1}'); \
@@ -90,6 +99,6 @@ memcheck:
 	$(MAKE) clean
 
 clean:
-	rm -f $(OBJS) weather tests/*.o tests/test_aux tests/test_store tests/test_report tests/test_status tests/*.out
+	rm -f $(OBJS) weather tests/*.o tests/test_aux tests/test_store tests/test_report tests/test_status tests/test_stamp tests/*.out
 
 .PHONY: all clean test memcheck

@@ -10,6 +10,7 @@
 #include "report.h"
 #include "scenario.h"
 #include "sensor.h"
+#include "stamp.h"
 #include "store.h"
 
 #define NUM_SWITCHES 1          /* switch 0 is ACK */
@@ -42,11 +43,9 @@ static int write_outputs(uint32_t *base, const fsm_t *f)
    register, and the status word. */
 static void print_tick(const reading_t *r, const fsm_t *f, uint32_t leds)
 {
-    char stamp[32] = "?";
-    struct tm *tmv = gmtime(&r->t);
+    char stamp[STAMP_SIZE];
 
-    if (tmv != NULL)
-        strftime(stamp, sizeof stamp, "%Y-%m-%d %H:%M:%S", tmv);
+    stamp_format(r->t, stamp, sizeof stamp);
     printf("%s state=%s temp=%.1f rh=%.1f leds=0x%x status=0x%08x\n",
            stamp, fsm_state_name(f->state), r->temp_c, r->rh_pct,
            (unsigned)leds, (unsigned)fsm_status(f));
